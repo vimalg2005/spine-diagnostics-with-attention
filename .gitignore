@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+.idea/
+.vscode/
+spine_model.pth
+node_modules/
+.DS_Store
+.gemini/

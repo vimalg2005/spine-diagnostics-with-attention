@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spine Diagnostic with Attention - Medical AI Interface</title>
+    <meta name="description" content="An interactive web diagnostic tool utilizing deep learning models with attention mechanisms (Xception, Inception, DenseNet, GbcNet) to detect spinal conditions like Scoliosis and Spondylolisthesis from X-ray scans.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2V22M12 2C13.5 3.5 15 5.5 15 7.5C15 9.5 13.5 11.5 12 12C10.5 11.5 9 9.5 9 7.5C9 5.5 10.5 3.5 12 2ZM12 22C13.5 20.5 15 18.5 15 16.5C15 14.5 13.5 12.5 12 12C10.5 12.5 9 14.5 9 16.5C9 18.5 10.5 20.5 12 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="12" cy="7.5" r="1.5" fill="currentColor"/>
+                        <circle cx="12" cy="16.5" r="1.5" fill="currentColor"/>
+                        <circle cx="12" cy="12" r="1" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Spine Diagnostic with Attention</h1>
+                    <p class="subtitle">Multi-Model Deep Learning Diagnostic Suite</p>
+                </div>
+            </div>
+            <div class="status-indicator">
+                <span class="pulse-dot"></span>
+                <span>WSL AI Core Active</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Panel: Diagnostics Hub -->
+            <section class="panel diagnostic-hub-panel">
+                <div class="panel-header">
+                    <h2>Diagnostic Hub</h2>
+                    <span class="badge">Clinical Mode</span>
+                </div>
+
+                <!-- Step 1: Upload / Choose Sample -->
+                <div class="section-container">
+                    <h3>1. Select Input X-Ray Image</h3>
+                    
+                    <!-- Drag and Drop Zone -->
+                    <div id="dropZone" class="upload-box">
+                        <input type="file" id="fileInput" accept="image/*" class="file-hidden">
+                        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                        </svg>
+                        <p class="upload-text">Drag and drop spine X-ray scan here or <span class="highlight">browse</span></p>
+                    </div>
+
+                    <!-- Sample Selectors -->
+                    <div class="sample-selection">
+                        <p class="label-text">Or select a clinical sample scan:</p>
+                        <div class="sample-grid">
+                            <button type="button" id="sampleNormalBtn" class="sample-card active" data-sample="normal">
+                                <div class="img-preview" style="background-image: url('samples/normal.png')"></div>
+                                <span>Normal Spine</span>
+                            </button>
+                            <button type="button" id="sampleScoliosisBtn" class="sample-card" data-sample="scoliosis">
+                                <div class="img-preview" style="background-image: url('samples/scoliosis.png')"></div>
+                                <span>Scoliosis</span>
+                            </button>
+                            <button type="button" id="sampleSpondylolisthesisBtn" class="sample-card" data-sample="spondylolisthesis">
+                                <div class="img-preview" style="background-image: url('samples/spondylolisthesis.png')"></div>
+                                <span>Spondylolisthesis</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Interactive Viewer -->
+                <div class="section-container">
+                    <div class="viewer-header">
+                        <h3>2. Attention Map Visualizer</h3>
+                        <div class="attention-selector">
+                            <label for="attentionType">Attention:</label>
+                            <select id="attentionType">
+                                <option value="multihead">Multi-Head (Self)</option>
+                                <option value="gbc">GbcNet Bottleneck</option>
+                                <option value="spatial">Spatial Activation</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="canvas-wrapper">
+                        <div class="image-viewer-container">
+                            <img id="sourceImage" src="samples/normal.png" alt="Spine X-ray source" style="display:none;">
+                            <canvas id="viewerCanvas"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="slider-control">
+                        <div class="slider-labels">
+                            <span>Source Image Only</span>
+                            <span>Attention Map Overlay</span>
+                        </div>
+                        <input type="range" id="attentionOpacity" min="0" max="100" value="65" class="custom-range">
+                    </div>
+                </div>
+
+                <!-- Step 3: Analysis Results -->
+                <div class="section-container results-section">
+                    <h3>3. AI Diagnostic Analysis</h3>
+                    <div class="results-grid">
+                        <div class="class-results">
+                            <div class="result-row normal-row" id="resNormal">
+                                <div class="res-label">Normal Alignment</div>
+                                <div class="res-bar-container">
+                                    <div class="res-bar" style="width: 98%;"></div>
+                                </div>
+                                <div class="res-value">98.2%</div>
+                            </div>
+                            <div class="result-row scoliosis-row" id="resScoliosis">
+                                <div class="res-label">Scoliosis</div>
+                                <div class="res-bar-container">
+                                    <div class="res-bar" style="width: 1.1%;"></div>
+                                </div>
+                                <div class="res-value">1.1%</div>
+                            </div>
+                            <div class="result-row spondy-row" id="resSpondy">
+                                <div class="res-label">Spondylolisthesis</div>
+                                <div class="res-bar-container">
+                                    <div class="res-bar" style="width: 0.7%;"></div>
+                                </div>
+                                <div class="res-value">0.7%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="report-box">
+                            <div class="report-title">Radiology Report Summary</div>
+                            <p id="reportSummaryText" class="report-text">
+                                The lumbar vertebrae show physiological alignment and curvature. Vertebral body heights and intervertebral spacing are well preserved. No evidence of lateral curvature (Scoliosis) or ventral displacement (Spondylolisthesis) is visualized. The Multi-Head Attention layer indicates uniform focal attention along the spinal alignment without abnormal deviations.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Model Comparison Suite -->
+            <section class="panel model-comparison-panel">
+                <div class="panel-header">
+                    <h2>Model Performance Suite</h2>
+                    <span class="badge secondary">Accuracy Benchmark</span>
+                </div>
+
+                <!-- Model Stats Comparison -->
+                <div class="section-container">
+                    <h3>Accuracy Benchmarks (Vertebrae Test Set)</h3>
+                    <div class="bar-chart-container">
+                        <!-- Model 1 -->
+                        <div class="chart-row">
+                            <div class="model-name">InceptionV3 + MHA</div>
+                            <div class="bar-wrapper">
+                                <div class="chart-bar inception" style="width: 88%;"></div>
+                            </div>
+                            <div class="chart-val">88.0%</div>
+                        </div>
+                        <!-- Model 2 -->
+                        <div class="chart-row">
+                            <div class="model-name">DenseNet121 + MHA</div>
+                            <div class="bar-wrapper">
+                                <div class="chart-bar densenet" style="width: 91.5%;"></div>
+                            </div>
+                            <div class="chart-val">91.5%</div>
+                        </div>
+                        <!-- Model 3 -->
+                        <div class="chart-row">
+                            <div class="model-name">Xception + MHA</div>
+                            <div class="bar-wrapper">
+                                <div class="chart-bar xception" style="width: 92.8%;"></div>
+                            </div>
+                            <div class="chart-val">92.8%</div>
+                        </div>
+                        <!-- Model 4 -->
+                        <div class="chart-row proposed-row">
+                            <div class="model-name">Proposed GbcNet (Attention)</div>
+                            <div class="bar-wrapper">
+                                <div class="chart-bar gbcnet" style="width: 96.4%;"></div>
+                            </div>
+                            <div class="chart-val highlight-val">96.4%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Training Curves -->
+                <div class="section-container">
+                    <div class="curve-header">
+                        <h3>Training Curves Comparison</h3>
+                        <div class="curve-tabs">
+                            <button type="button" id="tabAccuracyBtn" class="curve-tab active" data-curve="accuracy">Accuracy</button>
+                            <button type="button" id="tabLossBtn" class="curve-tab" data-curve="loss">Loss</button>
+                        </div>
+                    </div>
+                    
+                    <!-- SVG Chart -->
+                    <div class="svg-container">
+                        <svg id="trainingCurveSvg" viewBox="0 0 400 200" width="100%" height="180">
+                            <!-- Grid lines -->
+                            <line x1="40" y1="20" x2="380" y2="20" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4"/>
+                            <line x1="40" y1="60" x2="380" y2="60" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4"/>
+                            <line x1="40" y1="100" x2="380" y2="100" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4"/>
+                            <line x1="40" y1="140" x2="380" y2="140" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4"/>
+                            <line x1="40" y1="170" x2="380" y2="170" stroke="rgba(255,255,255,0.2)"/>
+                            
+                            <!-- Axes -->
+                            <line x1="40" y1="10" x2="40" y2="170" stroke="rgba(255,255,255,0.2)"/>
+                            
+                            <!-- Labels -->
+                            <text x="15" y="25" fill="#a0aec0" font-size="8">1.0</text>
+                            <text x="15" y="65" fill="#a0aec0" font-size="8">0.8</text>
+                            <text x="15" y="105" fill="#a0aec0" font-size="8">0.6</text>
+                            <text x="15" y="145" fill="#a0aec0" font-size="8">0.4</text>
+                            
+                            <text x="40" y="185" fill="#a0aec0" font-size="8">Epoch 1</text>
+                            <text x="125" y="185" fill="#a0aec0" font-size="8">Epoch 2</text>
+                            <text x="210" y="185" fill="#a0aec0" font-size="8">Epoch 3</text>
+                            <text x="295" y="185" fill="#a0aec0" font-size="8">Epoch 4</text>
+                            <text x="365" y="185" fill="#a0aec0" font-size="8">Epoch 5</text>
+
+                            <!-- Data lines (drawn dynamically in app.js) -->
+                            <path id="pathGbcNet" d="" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                            <path id="pathXception" d="" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round"/>
+                            <path id="pathDenseNet" d="" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round"/>
+                            <path id="pathInception" d="" fill="none" stroke="#f43f5e" stroke-width="1.5" stroke-linecap="round"/>
+                            
+                            <!-- Legend -->
+                            <g transform="translate(60, 5)">
+                                <circle cx="0" cy="5" r="3" fill="#38bdf8"/>
+                                <text x="8" y="8" fill="#e2e8f0" font-size="7">GbcNet</text>
+                                
+                                <circle cx="65" cy="5" r="3" fill="#a78bfa"/>
+                                <text x="73" y="8" fill="#e2e8f0" font-size="7">Xception</text>
+                                
+                                <circle cx="130" cy="5" r="3" fill="#fbbf24"/>
+                                <text x="138" y="8" fill="#e2e8f0" font-size="7">DenseNet</text>
+                                
+                                <circle cx="195" cy="5" r="3" fill="#f43f5e"/>
+                                <text x="203" y="8" fill="#e2e8f0" font-size="7">Inception</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Interactive Confusion Matrix -->
+                <div class="section-container">
+                    <div class="matrix-header">
+                        <h3>Confusion Matrix Analysis</h3>
+                        <div class="matrix-selector">
+                            <label for="matrixModelSelect">Select Model:</label>
+                            <select id="matrixModelSelect">
+                                <option value="gbc">Proposed GbcNet</option>
+                                <option value="xception">Xception Model</option>
+                                <option value="densenet">DenseNet121 Model</option>
+                                <option value="inception">InceptionV3 Model</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="matrix-layout">
+                        <div class="y-axis-label">True Classification</div>
+                        <div class="matrix-grid-container">
+                            <div class="matrix-grid" id="confusionGrid">
+                                <!-- Top header -->
+                                <div></div>
+                                <div class="header-col">Normal</div>
+                                <div class="header-col">Scoliosis</div>
+                                <div class="header-col">Spondylolisthesis</div>
+                                
+                                <!-- Normal row -->
+                                <div class="header-row">Normal</div>
+                                <div class="matrix-cell diag-1" id="cell_0_0">14</div>
+                                <div class="matrix-cell" id="cell_0_1">0</div>
+                                <div class="matrix-cell" id="cell_0_2">0</div>
+                                
+                                <!-- Scoliosis row -->
+                                <div class="header-row">Scoliosis</div>
+                                <div class="matrix-cell" id="cell_1_0">1</div>
+                                <div class="matrix-cell diag-2" id="cell_1_1">37</div>
+                                <div class="matrix-cell" id="cell_1_2">0</div>
+                                
+                                <!-- Spondylolisthesis row -->
+                                <div class="header-row">Spondy</div>
+                                <div class="matrix-cell" id="cell_2_0">0</div>
+                                <div class="matrix-cell" id="cell_2_1">1</div>
+                                <div class="matrix-cell diag-3" id="cell_2_2">15</div>
+                            </div>
+                            <div class="x-axis-label">Predicted Classification</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
